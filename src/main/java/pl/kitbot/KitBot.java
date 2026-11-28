@@ -13,8 +13,8 @@ import java.util.Map;
 
 /**
  * Sciezka:
- * /kit -> ZESTAWY (klik slot 12) -> PODGLAD ZESTAWU (klik slot 50) -> zabierz itemy shiftem -> zamknij
- * /sklep -> SKLEP 3 rzedy (klik slot 11) -> SKLEP 6 rzedow (shift + PPM na refach/koxach/perlach) -> zamknij
+ * /kit -> okno 5 rzedow (klik slot 12) -> okno 6 rzedow (klik slot 50) -> zabierz itemy shiftem -> zamknij
+ * /sklep -> okno 3 rzedy (klik slot 11) -> okno 6 rzedow (shift + PPM na refach/koxach/perlach) -> zamknij
  */
 public class KitBot {
     enum Stage { IDLE, KIT_MENU, KIT_PREVIEW, KIT_TAKE, SHOP_MENU, SHOP_SELL }
@@ -51,7 +51,7 @@ public class KitBot {
             return;
         }
         if (++stageTicks > Config.stageTimeoutTicks) {
-            abort(mc, "Timeout na etapie " + stage + ", ponawiam w nastepnym cyklu.");
+            abort(mc, "Timeout na etapie " + stage + " | okno: " + (mc.currentScreen == null ? "brak" : mc.currentScreen.getTitle().getString()));
             return;
         }
 
@@ -59,13 +59,13 @@ public class KitBot {
 
         switch (stage) {
             case KIT_MENU -> {
-                if (h != null && title(h).contains(up(Config.kitMenuTitle)) && !title(h).contains(up(Config.kitPreviewTitle))) {
+                if (h != null && rows(h) == 5) {
                     click(mc, h, Config.kitMenuSlot, 0, SlotActionType.PICKUP);
                     stage = Stage.KIT_PREVIEW;
                 }
             }
             case KIT_PREVIEW -> {
-                if (h != null && title(h).contains(up(Config.kitPreviewTitle))) {
+                if (h != null && rows(h) == 6) {
                     click(mc, h, Config.kitPreviewSlot, 0, SlotActionType.PICKUP);
                     stage = Stage.KIT_TAKE;
                     wait = Config.actionDelayTicks * 2;
@@ -90,7 +90,7 @@ public class KitBot {
                 openShop(mc);
             }
             case SHOP_MENU -> {
-                if (h != null && title(h).contains(up(Config.shopTitle)) && rows(h) == 3) {
+                if (h != null && rows(h) == 3) {
                     click(mc, h, Config.shopMenuSlot, 0, SlotActionType.PICKUP);
                     stage = Stage.SHOP_SELL;
                     attempts.clear();
@@ -98,7 +98,7 @@ public class KitBot {
                 }
             }
             case SHOP_SELL -> {
-                if (h == null || !title(h).contains(up(Config.shopTitle))) return;
+                if (h == null || rows(h) != 6) return;
                 int top = topSize(h);
                 int total = h.getScreenHandler().slots.size();
                 for (int i = top; i < total; i++) {
