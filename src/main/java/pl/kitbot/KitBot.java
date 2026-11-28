@@ -11,26 +11,21 @@ import net.minecraft.text.Text;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Sciezka:
- * /kit -> okno 5 rzedow (klik slot 12) -> okno 6 rzedow (klik slot 50) -> zabierz itemy shiftem -> zamknij
- * /sklep -> okno 3 rzedy (klik slot 11) -> okno 6 rzedow (shift + PPM na refach/koxach/perlach) -> zamknij
- */
 public class KitBot {
     enum Stage { IDLE, KIT_MENU, KIT_PREVIEW, KIT_TAKE, SHOP_MENU, SHOP_SELL }
 
     private static Stage stage = Stage.IDLE;
-    private static int countdown = 0;   // ticki do nastepnego cyklu
-    private static int wait = 0;        // opoznienie po akcji
-    private static int stageTicks = 0;  // czas w obecnym etapie
-    private static int cycleTicks = 0;  // czas od startu cyklu
+    private static int countdown = 0;
+    private static int wait = 0;
+    private static int stageTicks = 0;
+    private static int cycleTicks = 0;
     private static final Map<Integer, Integer> attempts = new HashMap<>();
 
     public static boolean isRunning() { return stage != Stage.IDLE; }
 
     public static void setEnabled(boolean on) {
         Config.enabled = on;
-        if (on) countdown = 0; // start od razu
+        if (on) countdown = 0;
         Config.save();
     }
 
@@ -72,7 +67,7 @@ public class KitBot {
                 }
             }
             case KIT_TAKE -> {
-                if (h == null) { // okno zamkniete przez serwer - itemy powinny byc w ekwipunku
+                if (h == null) {
                     openShop(mc);
                     return;
                 }
@@ -81,7 +76,7 @@ public class KitBot {
                     if (matches(h.getScreenHandler().slots.get(i).getStack())) {
                         int tries = attempts.merge(i, 1, Integer::sum);
                         if (tries > 3) continue;
-                        click(mc, h, i, 0, SlotActionType.QUICK_MOVE); // shift + LPM
+                        click(mc, h, i, 0, SlotActionType.QUICK_MOVE);
                         return;
                     }
                 }
@@ -99,13 +94,13 @@ public class KitBot {
             }
             case SHOP_SELL -> {
                 if (h == null || rows(h) != 6) return;
+                if (stageTicks < 10) return;
                 int top = topSize(h);
-                int total = h.getScreenHandler().slots.size();
-                for (int i = top; i < total; i++) {
+                for (int i = 0; i < top; i++) {
                     if (matches(h.getScreenHandler().slots.get(i).getStack())) {
-                        int tries = attempts.merge(i, 1, Integer::sum);
-                        if (tries > 3) continue;
-                        click(mc, h, i, 1, SlotActionType.QUICK_MOVE); // shift + PPM
+                        if (attempts.containsKey(i)) continue;
+                        attempts.put(i, 1);
+                        click(mc, h, i, 1, SlotActionType.QUICK_MOVE);
                         return;
                     }
                 }
@@ -162,14 +157,10 @@ public class KitBot {
         return Config.items.contains(Registries.ITEM.getId(s.getItem()).toString());
     }
 
-    private static String title(HandledScreen<?> h) { return up(h.getTitle().getString()); }
-    private static String up(String s) { return s == null ? "" : s.toUpperCase(); }
-
     private static int rows(HandledScreen<?> h) {
         return h.getScreenHandler() instanceof GenericContainerScreenHandler g ? g.getRows() : -1;
     }
 
-    /** Liczba slotow samego okna (bez ekwipunku gracza). */
     private static int topSize(HandledScreen<?> h) {
         int r = rows(h);
         return r > 0 ? r * 9 : Math.max(0, h.getScreenHandler().slots.size() - 36);
