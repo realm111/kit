@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "kitbot",
+  "version": "${version}",
+  "name": "KitBot",
+  "description": "Automatyczne odbieranie kitu (/kit) i sprzedaz (/sklep) co X sekund. GUI pod klawiszem J.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["pl.kitbot.KitBotClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
