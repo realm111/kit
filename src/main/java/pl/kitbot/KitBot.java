@@ -60,11 +60,14 @@ public class KitBot {
                 }
             }
             case KIT_PREVIEW -> {
-                if (h != null && rows(h) == 6) {
-                    click(mc, h, Config.kitPreviewSlot, 0, SlotActionType.PICKUP);
-                    stage = Stage.KIT_TAKE;
-                    wait = Config.actionDelayTicks * 2;
-                }
+                if (h == null || rows(h) != 6) return;
+                if (stageTicks < 10) return;
+                int slot = Config.kitPreviewSlot;
+                ItemStack st = h.getScreenHandler().slots.get(slot).getStack();
+                msg(mc, "Klikam slot " + slot + ": " + Registries.ITEM.getId(st.getItem()) + " x" + st.getCount());
+                click(mc, h, slot, 0, SlotActionType.PICKUP);
+                stage = Stage.KIT_TAKE;
+                wait = Config.actionDelayTicks * 2;
             }
             case KIT_TAKE -> {
                 if (h == null) {
